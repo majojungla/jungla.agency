@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Majo Suárez — Diseño, estrategia y soluciones con IA">
+<meta property="og:image" content="inicio.webp">
+<title>Majo Suárez</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Majo Suárez — diseñadora y estratega digital en Buenos Aires. Diseño, estrategia y soluciones con IA.">
+<style>
+/* Layout: the Figma frames (1440×900) stacked in one continuous scroll; links sit exactly where the prototype has them */
+:root{--bg:#000;--frame:#0E0E0E;--fg:#F6F5F2;--muted:#8A8782;--accent:#E8492A;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.stage{display:grid;justify-items:center}
+.frame{position:relative;width:min(100%,1680px);aspect-ratio:1440/900;background:var(--frame);overflow:hidden;container-type:inline-size;scroll-margin-top:0}
+.frame>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.hot{position:absolute;display:block;border-radius:2px;outline-offset:2px;cursor:pointer}
+.hot:hover{background:rgba(232,73,42,.08)}
+.hot:focus-visible{outline:2px solid var(--accent)}
+.vid{position:absolute;overflow:hidden;background:#0b0b14;border-radius:.42cqw}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.snd{position:absolute;right:1.2cqw;bottom:1.2cqw;font:600 max(11px,.9cqw)/1 -apple-system,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--fg);color:#0E0E0E;border:0;padding:.8cqw 1cqw;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow:auto}
+.sheet .frame{width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6))}
+.close{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:21;font:600 12px/1 -apple-system,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--fg);color:#0E0E0E;border:0;padding:10px 12px;cursor:pointer;text-decoration:none;display:none}
+@media (max-aspect-ratio:1/1){.close{display:block}}
+body.locked{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.sheet .frame{animation:fade .3s ease both}@keyframes fade{from{opacity:.001}to{opacity:1}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage"></main>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" tabindex="-1"></div>
+<a class="close" id="close" href="#indice" hidden>← Proyectos</a>
+
+<script>
+/* Hotspots en coordenadas del frame de Figma (x, y, ancho, alto, destino) */
+const BACK=[1170,32,140,32,"indice"];
+const caseHot=[BACK,[30,30,150,32,"inicio"]];
+const tiles=(xs,ys,ids)=>ids.map((id,i)=>[xs[i%xs.length],ys[Math.floor(i/xs.length)],140,165,id]);
+const viewNav=[[30,825,52,30,"todos"],[84,825,52,30,"diseno"],[138,825,66,30,"estrategia"],[206,825,30,30,"ia"],BACK,[30,30,130,32,"inicio"]];
+const PAGES={
+ inicio:{t:"Inicio",h:[[1270,30,110,34,"indice"],[800,512,252,174,"indice"],[325,515,320,150,"sobre-mi"]]},
+ "sobre-mi":{t:"Sobre mí",h:[[712,828,210,34,"recorrido"],BACK,[30,30,150,32,"inicio"]]},
+ recorrido:{t:"Recorrido",h:[[1240,836,170,34,"contacto"],BACK,[30,30,150,32,"inicio"]]},
+ contacto:{t:"Qué hago y contacto",h:[[30,30,150,32,"inicio"],[1225,30,140,32,"indice"],[990,660,300,24,"mailto:suarezquijadamaria@gmail.com"],[990,685,300,24,"https://www.linkedin.com/in/majosuarezq"]]},
+ indice:{t:"Proyectos",h:[[30,30,130,32,"inicio"],[40,108,660,122,"todos"],[300,255,430,110,"diseno"],[520,392,630,112,"estrategia"],[640,532,170,112,"ia"],
+   [38,298,135,190,"perfex"],[298,446,185,145,"carnaval"],[558,698,115,138,"bitacora"],[1288,88,112,172,"folker"],[1288,298,112,158,"monagas"],[1288,518,112,170,"flow"],[1288,728,112,150,"valla"]]},
+ todos:{t:"Todos los proyectos",h:[...tiles([660,860,1060,1260],[128,318,508],["perfex","folker","carnaval","valla","revista","senaletica","bitacora","monagas","maturin","flow","acecup","capilea"]),...viewNav]},
+ diseno:{t:"Diseño",h:[...tiles([660,860,1060,1260],[128,318],["perfex","folker","carnaval","valla","revista","senaletica"]),...viewNav]},
+ estrategia:{t:"Estrategia",h:[...tiles([888,1088,1288],[368],["monagas","maturin","acecup"]),...viewNav]},
+ ia:{t:"Soluciones con IA",h:[...tiles([808,1008,1208],[392],["flow","bitacora","capilea"]),...viewNav]},
+ perfex:{t:"Perfex",h:caseHot},folker:{t:"Folker",h:caseHot},carnaval:{t:"Carnaval",h:caseHot},valla:{t:"Valla",h:caseHot},
+ revista:{t:"Revista",h:caseHot},senaletica:{t:"Señalética",h:caseHot},monagas:{t:"Monagas",h:caseHot},maturin:{t:"Maturín",h:caseHot},
+ bitacora:{t:"Bitácora",h:caseHot},acecup:{t:"ACECUP",h:caseHot},
+ flow:{t:"FLOW",h:caseHot,v:["flow",700,360,700,470]},
+ capilea:{t:"Capilea Lab",h:caseHot,v:["capilea",680,110,720,405]}
+};
+const MAIN=["inicio","indice","sobre-mi","recorrido","contacto"];
+const pct=(v,t)=>(v/t*100).toFixed(4)+"%";
+const box=(x,y,w,h)=>`left:${pct(x,1440)};top:${pct(y,900)};width:${pct(w,1440)};height:${pct(h,900)}`;
+function frameHTML(id,lazy){const p=PAGES[id];
+  let h=`<section class="frame" ${MAIN.includes(id)?`id="${id}"`:""} aria-label="${p.t}"><img src="${id}.webp" alt="${p.t} — portafolio de Majo Suárez" ${lazy?'loading="lazy"':""} width="1440" height="900">`;
+  if(p.v){const[n,x,y,w,hh]=p.v;h+=`<div class="vid" style="${box(x,y,w,hh)}"><video src="${n}.mp4" poster="${n}_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="snd" type="button" aria-pressed="false">🔇 Activar sonido</button></div>`;}
+  h+=p.h.map(([x,y,w,hh,to])=>{const ext=/^(https?:|mailto:)/.test(to);const lbl=ext?to.replace(/^mailto:|https:\/\/www\./,""):(PAGES[to]?.t||to);
+    return `<a class="hot" style="${box(x,y,w,hh)}" href="${ext?to:"#"+to}" ${ext&&to.startsWith("http")?'target="_blank" rel="noopener"':""} aria-label="${lbl}"></a>`}).join("");
+  return h+"</section>";}
+const stage=document.getElementById("stage"),sheet=document.getElementById("sheet"),closeBtn=document.getElementById("close");
+stage.innerHTML=MAIN.map((id,i)=>frameHTML(id,i>1)).join("");
+function wire(root){root.querySelectorAll("video").forEach(v=>{v.play().catch(()=>{});const b=v.nextElementSibling;
+  b.addEventListener("click",()=>{v.muted=!v.muted;if(!v.muted){v.volume=1;v.play().catch(()=>{})}b.setAttribute("aria-pressed",!v.muted);b.textContent=v.muted?"🔇 Activar sonido":"🔊 Silenciar";});});}
+/* páginas principales: scroll. Vistas y casos: se abren solas, encima */
+function route(){
+  const id=location.hash.slice(1);
+  if(PAGES[id]&&!MAIN.includes(id)){
+    sheet.querySelectorAll("video").forEach(v=>v.pause());
+    sheet.innerHTML=frameHTML(id,false);wire(sheet);sheet.hidden=false;closeBtn.hidden=false;sheet.scrollTop=0;
+    document.body.classList.add("locked");sheet.focus({preventScroll:true});document.title=PAGES[id].t+" — Majo Suárez";return;}
+  if(!sheet.hidden){sheet.querySelectorAll("video").forEach(v=>v.pause());sheet.hidden=true;closeBtn.hidden=true;sheet.innerHTML="";document.body.classList.remove("locked");document.title="Majo Suárez";}
+  const el=id&&document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+addEventListener("hashchange",route);if(location.hash)setTimeout(route,50);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)location.hash="indice";});
+addEventListener("load",()=>setTimeout(()=>Object.keys(PAGES).forEach(k=>{if(!MAIN.includes(k)){const i=new Image();i.src=""+k+".webp"}}),1000));
+</script>
+
+</body>
+</html>
